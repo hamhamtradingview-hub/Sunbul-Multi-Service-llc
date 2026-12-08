@@ -1,0 +1,60 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Admin · Sunbul</title><style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif;background:#f1f4f2;color:#1b2824}
+.box{max-width:360px;margin:12vh auto;background:#fff;padding:34px;border-radius:18px;box-shadow:0 12px 40px #0b4d4126;border-top:5px solid #c8962e}
+.box h1{margin:0 0 18px;color:#0b4d41;font-size:24px}form{display:grid;gap:12px}
+input,select,textarea,button{padding:11px 13px;border:1.5px solid #d5ddd9;border-radius:10px;font:inherit}input:focus,textarea:focus,select:focus{outline:0;border-color:#0f6b5a}
+button{background:#0b4d41;color:#fff;border:0;cursor:pointer;font-weight:600}button:hover{background:#0f6b5a}button.sec{background:#e4ebe8;color:#1b2824}button.del{background:#b42318}
+#app{display:flex;min-height:100vh;flex-wrap:wrap}aside{width:232px;background:linear-gradient(180deg,#0b4d41,#062a23);color:#fff;padding:24px 16px;display:flex;flex-direction:column;gap:16px}
+aside>b{font-size:20px;color:#e9c46a}aside nav{display:flex;flex-direction:column;gap:4px;flex:1}aside nav button{background:none;text-align:left;font-weight:500;color:#d7e4df}
+aside nav button:hover,aside nav button.on{background:#ffffff1f;color:#fff}#out{background:#ffffff1a}
+main{flex:1;padding:30px;min-width:280px;max-width:960px}h2{color:#0b4d41;margin-top:0}
+.card{background:#fff;border-radius:14px;padding:16px 18px;margin-bottom:12px;display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;box-shadow:0 2px 10px #0b4d4110}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.stats .card{display:block;border-left:5px solid #c8962e}.stats b{font-size:32px;display:block;color:#0b4d41}
+.err{color:#b42318;margin:0}.row{display:flex;gap:6px}@media(max-width:700px){aside{width:100%}aside nav{flex-direction:row;flex-wrap:wrap}}
+
+body{background:#0a0a0a;color:#f2ede0}.box{background:#151515;border-top:5px solid #d4af37}.box h1,main h2{color:#d4af37}
+input,select,textarea{background:#0a0a0a;color:#f2ede0;border-color:#d4af3766}button{background:#d4af37;color:#000}button:hover{background:#e9c46a}
+button.sec{background:#2a2a2a;color:#f2ede0}button.del,#out{background:#c8102e;color:#fff}aside{background:#000;border-right:2px solid #d4af37}aside>b{color:#d4af37}
+aside nav button{background:none;color:#cfc8b4}aside nav button:hover,aside nav button.on{background:#d4af3722;color:#d4af37}
+.card{background:#151515;border:1px solid #d4af3733}.stats .card{border-left:5px solid #c8102e}.stats b{color:#d4af37}
+
+</style></head><body>
+<div id="login" class="box"><h1>Admin login</h1><form id="lf"><input name="username" placeholder="Username" autocomplete="username" required>
+<input name="password" type="password" placeholder="Password" autocomplete="current-password" required><button>Log in</button><p id="le" class="err"></p></form></div>
+<div id="app" hidden><aside><b>Sunbul Admin</b><nav id="tabs"></nav><button id="out">Log out</button></aside><main id="main"></main></div>
+<script>
+const $=s=>document.querySelector(s),h=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function api(m,u,b){const r=await fetch('/api/'+u,{method:m,headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+ if(r.status===401&&u!=='login'){showLogin();throw new Error('auth')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Error');return j}
+const showLogin=()=>{$('#login').hidden=false;$('#app').hidden=true};
+const F={services:[['title','Title'],['summary','Short summary','area'],['details','Details','area'],['price','Price (optional)'],['duration','Duration (optional)'],['hours','Availability (optional)'],['expect','What to expect (one point per line)','area'],['notes','Important notes / before you come','area'],['image','Image URL (https://…)'],['visible','Show on website','check']],
+ testimonials:[['name','Client name'],['text','Testimonial','area'],['visible','Show on website','check']],
+ settings:[['company','Company name'],['about','About text','area'],['phone','Phone (with country code)'],['whatsapp','WhatsApp number'],['email','Email'],['address','Address'],['hours','Working hours'],['facebook','Facebook URL'],['instagram','Instagram URL'],['disclaimer','Footer disclaimer','area']]};
+function formFor(k,row,onSave,saveFn){const f=h('form',{className:'card',style:'display:grid'}),inp={};
+ F[k].forEach(([n,l,t])=>{const i=t==='check'?h('input',{type:'checkbox',checked:!!row[n]}):h(t==='area'?'textarea':'input',{value:row[n]||'',placeholder:l});inp[n]=i;
+  f.append(t==='check'?h('label',{},i,' '+l):i)});
+ const msg=h('span');f.append(h('button',{},'Save'),msg);
+ f.onsubmit=async e=>{e.preventDefault();const b={};for(const n in inp)b[n]=inp[n].type==='checkbox'?inp[n].checked:inp[n].value;
+  try{await saveFn(b);msg.textContent='Saved ✓';onSave&&onSave()}catch(x){msg.textContent=x.message}};return f}
+const V={
+ async overview(m){const s=await api('GET','admin/stats');m.append(h('h2',{},'Overview'),h('div',{className:'stats'},...[['Services',s.services],['Testimonials',s.testimonials],['Inquiries',s.inquiries],['New inquiries',s.newInquiries]].map(([a,b])=>h('div',{className:'card'},h('b',{},b),a))))},
+ async list(m,k){m.append(h('h2',{},k[0].toUpperCase()+k.slice(1)));const rows=await api('GET','admin/'+k),box=h('div'),ed=h('div');
+  const edit=r=>{ed.replaceChildren(h('h3',{},r.id?'Edit':'Add new'),formFor(k,r,()=>show(k),b=>r.id?api('PUT',`admin/${k}/${r.id}`,b):api('POST','admin/'+k,b)))};
+  rows.forEach(r=>box.append(h('div',{className:'card'},h('span',{},(r.title||r.name)+(r.visible?'':' (hidden)')),h('div',{className:'row'},
+   h('button',{className:'sec',onclick:()=>edit(r)},'Edit'),h('button',{className:'del',onclick:async()=>{if(confirm('Delete this item?')){await api('DELETE',`admin/${k}/${r.id}`);show(k)}}},'Delete')))));
+  edit({visible:1});m.append(box,ed)},
+ async inquiries(m){m.append(h('h2',{},'Customer inquiries'));const rows=await api('GET','admin/inquiries');if(!rows.length)m.append(h('p',{},'No inquiries yet.'));
+  rows.forEach(r=>{const s=h('select',{onchange:()=>api('PUT','admin/inquiries/'+r.id,{status:s.value})},...['new','contacted','closed'].map(o=>h('option',{value:o,selected:o===r.status},o)));
+   m.append(h('div',{className:'card'},h('div',{},h('b',{},r.name+' · '+r.phone),h('div',{},(r.service||'General')+' — '+r.created),h('p',{},r.message)),
+    h('div',{className:'row'},s,h('button',{className:'del',onclick:async()=>{if(confirm('Delete?')){await api('DELETE','admin/inquiries/'+r.id);show('inquiries')}}},'Delete'))))})},
+ async settings(m){m.append(h('h2',{},'Company & contact info'),formFor('settings',await api('GET','admin/settings'),null,b=>api('PUT','admin/settings',b)))}};
+const TABS=[['overview','Overview'],['services','Services'],['testimonials','Testimonials'],['inquiries','Inquiries'],['settings','Contact info']];
+async function show(t){const m=$('#main');m.replaceChildren();[...$('#tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+ try{await(['services','testimonials'].includes(t)?V.list(m,t):V[t](m))}catch(e){if(e.message!=='auth')m.append(h('p',{className:'err'},e.message))}}
+function start(){$('#login').hidden=true;$('#app').hidden=false;$('#tabs').replaceChildren(...TABS.map(([t,l])=>h('button',{textContent:l,onclick:()=>show(t)},)).map((b,i)=>(b.dataset.t=TABS[i][0],b)));show('overview')}
+$('#lf').onsubmit=async e=>{e.preventDefault();try{await api('POST','login',Object.fromEntries(new FormData(e.target)));e.target.reset();$('#le').textContent='';start()}catch(x){$('#le').textContent=x.message}};
+$('#out').onclick=async()=>{await api('POST','logout');showLogin()};
+api('GET','admin/me').then(start).catch(showLogin);
+
+</script></body></html>
