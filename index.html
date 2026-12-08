@@ -143,6 +143,103 @@ async function route(){const hs=location.hash.slice(1),m=hs.match(/^service-(\d+
  $('#site').hidden=v!=='site';$('#det').hidden=!m;
  if(m)renderDetail(+m[1]);
  else{renderSite();const el=was&&hs?document.getElementById(hs):null;if(el)el.scrollIntoView()}}
-addEventListener('hashchange',route);fetch('/api/site').then(r=>r.json()).then(d=>{ST=d;route()});
+addEventListener('hashchange',route);/* ===== STATIC MODE (used when there is no server, e.g. GitHub Pages) =====
+   To change texts, phone, WhatsApp, email, services here, edit the data below and save the file. */
+const DEFAULT_DATA={
+ "settings": {
+  "company": "Sunbul Multi-Service",
+  "about": "Sunbul Multi-Service offers trusted, respectful services under one roof. Edit this text from the admin dashboard.",
+  "phone": "",
+  "whatsapp": "",
+  "email": "",
+  "address": "",
+  "facebook": "",
+  "instagram": "",
+  "disclaimer": "Our services are not a substitute for professional medical advice, diagnosis or treatment.",
+  "hours": ""
+ },
+ "services": [
+  {
+   "id": 1,
+   "title": "Cupping (Hijama)",
+   "summary": "Traditional cupping sessions in a clean, private setting.",
+   "details": "A traditional practice performed by trained practitioners with hygiene as a priority. It is not a substitute for medical care; please consult a qualified health professional about any health concern.",
+   "image": "",
+   "visible": 1,
+   "expect": "A short chat about what you need and any health conditions\nCups are applied by a trained practitioner\nSession length is confirmed when you book",
+   "notes": "Cupping is not a substitute for medical care. Tell the practitioner if you are pregnant, take blood thinners, or have a bleeding disorder, skin condition or any medical condition. If unsure, speak to your doctor first.",
+   "price": "",
+   "duration": "",
+   "hours": ""
+  },
+  {
+   "id": 2,
+   "title": "Islamic Ruqyah",
+   "summary": "Recitation of Quran and authentic supplications.",
+   "details": "Ruqyah sessions follow Islamic tradition, with respectful guidance and spiritual support. We do not promise specific outcomes.",
+   "image": "",
+   "visible": 1,
+   "expect": "A respectful, private session\nRecitation of Quran and authentic supplications\nSimple guidance you can continue at home",
+   "notes": "Ruqyah is spiritual support. It does not replace medical or mental-health care, and we cannot promise specific results.",
+   "price": "",
+   "duration": "",
+   "hours": ""
+  },
+  {
+   "id": 3,
+   "title": "Therapeutic Massage",
+   "summary": "Relaxing massage for comfort and well-being.",
+   "details": "Massage aimed at relaxation and comfort. It is not a medical treatment.",
+   "image": "",
+   "visible": 1,
+   "expect": "A short talk about comfort areas and preferences\nRelaxing massage in a private setting\nYou can ask to change the pressure at any time",
+   "notes": "For relaxation only, not a medical treatment. Tell us about injuries, pregnancy or medical conditions before the session.",
+   "price": "",
+   "duration": "",
+   "hours": ""
+  },
+  {
+   "id": 4,
+   "title": "Herbal Remedies & Natural Products",
+   "summary": "Natural products and traditional herbal items.",
+   "details": "Traditional natural products. They are not intended to diagnose, treat, cure or prevent any disease. Consult a health professional before use.",
+   "image": "",
+   "visible": 1,
+   "expect": "Traditional natural products\nAsk about ingredients before you buy\nClear information on how each product is normally used",
+   "notes": "These products are not intended to diagnose, treat, cure or prevent any disease. Check ingredients for allergies, and consult a health professional if you are pregnant or take medication.",
+   "price": "",
+   "duration": "",
+   "hours": ""
+  },
+  {
+   "id": 5,
+   "title": "Hajj & Umrah Services",
+   "summary": "Guidance and arrangements for your pilgrimage.",
+   "details": "Help with planning, documents guidance, group arrangements and advice, so you can focus on worship.",
+   "image": "",
+   "visible": 1,
+   "expect": "Guidance on the steps and requirements\nHelp with planning and arrangements\nAnswers to your questions while you prepare",
+   "notes": "Requirements, visas and dates are set by the authorities and can change. Always confirm the latest official information.",
+   "price": "",
+   "duration": "",
+   "hours": ""
+  },
+  {
+   "id": 6,
+   "title": "Marriage Services",
+   "summary": "Respectful introductions and guidance for marriage.",
+   "details": "Confidential introductions and counselling-style guidance in line with Islamic values and good manners.",
+   "image": "",
+   "visible": 1,
+   "expect": "A confidential first conversation\nRespectful introductions in line with Islamic values\nGuidance for the couple and their families",
+   "notes": "Everything you share with us is kept confidential. We encourage involving family (wali) as appropriate.",
+   "price": "",
+   "duration": "",
+   "hours": ""
+  }
+ ],
+ "testimonials": []
+};
+fetch('/api/site').then(r=>r.ok?r.json():Promise.reject()).catch(()=>{const a=document.querySelector('footer a[href="/admin"]');if(a)a.hidden=true;return DEFAULT_DATA}).then(d=>{ST=d;route()});
 
 </script></body></html>
